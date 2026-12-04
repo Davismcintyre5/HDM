@@ -13,6 +13,14 @@ const hdmApi = {
   getFeaturedProjects: () => client.get('/hdm/api/projects/featured'),
   getPhotos: (params) => client.get('/hdm/api/photos', { params }),
   submitContact: (data) => client.post('/hdm/api/contact', data),
+  createPublicPayment: (data) =>
+    client.post('/hdm/api/public/payments', data),
+  getPublicPaymentStatus: (id) =>
+    client.get(`/hdm/api/public/payments/${id}`),
+  downloadPublicReceipt: (id) =>
+    client.get(`/hdm/api/public/payments/${id}/receipt.pdf`, {
+      responseType: 'blob',
+    }),
   getAiConfig: () => client.get('/hdm/api/ai/config'),
   aiChat: (message) =>
     client.post('/hdm/api/ai/chat', { message }, { timeout: 60000 }),

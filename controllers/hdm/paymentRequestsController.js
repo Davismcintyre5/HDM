@@ -75,6 +75,97 @@ exports.create = asyncHandler(async (req, res) => {
 });
 
 /* ============================================================
+   Public checkout
+   ============================================================ */
+exports.createPublic = asyncHandler(async (req, res) => {
+  const { description, phone, amount } = req.body || {};
+  const cleanDescription =
+    typeof description === 'string' ? description.trim() : '';
+
+  if (!cleanDescription || cleanDescription.length > 120) {
+    throw ApiError.badRequest('Payment reason is required and must be 120 characters or less');
+  }
+  if (typeof phone !== 'string' || !phone.trim()) {
+    throw ApiError.badRequest('A phone number is required');
+  }
+
+  const normalizedPhone = mpesaService.normalizePhone(phone);
+  if (!/^254[17]\d{8}$/.test(normalizedPhone)) {
+    throw ApiError.badRequest('Enter a valid Kenyan mobile number');
+  }
+
+  const amountNum = Number(amount);
+  if (!Number.isInteger(amountNum) || amountNum < 1 || amountNum > 250000) {
+    throw ApiError.badRequest('Amount must be a whole number between KES 1 and KES 250,000');
+  }
+
+  const invoiceNumber = await invoiceNumberUtil.generate();
+  const request = await HdmPaymentRequest.create({
+    invoiceNumber,
+    reference: invoiceNumber,
+    description: cleanDescription,
+    phone: normalizedPhone,
+    amount: amountNum,
+    status: 'pending',
+  });
+
+  const result = await mpesaService.initiateSTKPush({
+    phone: request.phone,
+    amount: request.amount,
+    accountReference: invoiceNumber,
+    description: cleanDescription,
+  });
+
+  request.attempts += 1;
+  request.lastAttemptAt = new Date();
+  if (!result.success) {
+    request.status = 'failed';
+    request.resultDesc =
+      result.error?.errorMessage || result.error?.message || 'STK Push failed';
+  } else {
+    request.status = 'processing';
+    request.merchantRequestId = result.merchantRequestId;
+    request.checkoutRequestId = result.checkoutRequestId;
+    request.raw = { ...request.raw, initiateResponse: result };
+  }
+  await request.save();
+
+  return created(
+    res,
+    {
+      id: request._id,
+      invoiceNumber,
+      description: request.description,
+      amount: request.amount,
+      status: request.status,
+    },
+    result.success
+      ? 'M-PESA prompt sent'
+      : 'Payment could not be started. Please try again.'
+  );
+});
+
+exports.getPublicStatus = asyncHandler(async (req, res) => {
+  if (!/^[a-f\d]{24}$/i.test(req.params.id)) {
+    throw ApiError.notFound('Payment not found');
+  }
+
+  const request = await HdmPaymentRequest.findById(req.params.id);
+  if (!request) throw ApiError.notFound('Payment not found');
+
+  return ok(res, {
+    id: request._id,
+    invoiceNumber: request.invoiceNumber,
+    description: request.description,
+    amount: request.amount,
+    status: request.status,
+    mpesaReceiptNumber:
+      request.status === 'success' ? request.mpesaReceiptNumber : '',
+    paidAt: request.status === 'success' ? request.paidAt : null,
+  });
+});
+
+/* ============================================================
    Initiate STK
    ============================================================ */
 exports.initiate = asyncHandler(async (req, res) => {

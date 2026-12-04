@@ -8,10 +8,12 @@ import ProjectsPage from '../pages/hdm/ProjectsPage';
 import GalleryPage from '../pages/hdm/GalleryPage';
 import ContactPage from '../pages/hdm/ContactPage';
 import NotFoundPage from '../pages/hdm/NotFoundPage';
+import PayPage from '../pages/hdm/PayPage';
 
 export default function HdmApp() {
   return (
     <Routes>
+      <Route path="pay" element={<PayPage />} />
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="services" element={<ServicesPage />} />

@@ -128,7 +128,15 @@ export default function Hero() {
   const { company, services, apps, projects } = useHdm();
   const c = company || {};
 
-  const words = ['Web Applications', 'Mobile Apps', 'AI Solutions', 'POS Systems', 'Your Digital Partner'];
+  const words = [
+    'Web Applications',
+    'Mobile Apps',
+    'AI Solutions',
+    'POS Systems',
+    'Architectural Designs',
+    'Financial Accounting',
+    'Your Digital Partner',
+  ];
 
   return (
     <section className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-[#0a0e1a] via-[#0f1b3d] to-[#0a1628] text-white pt-14 overflow-hidden">
