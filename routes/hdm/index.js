@@ -11,6 +11,7 @@ router.use('/dashboard', require('./dashboardRoutes'));
 router.use('/apps', require('./appsRoutes'));
 router.use('/services', require('./servicesRoutes'));
 router.use('/projects', require('./projectsRoutes'));
+router.use('/client-projects', require('./clientProjectsRoutes'));
 router.use('/photos', require('./photosRoutes'));
 router.use('/contacts', require('./contactsRoutes'));
 router.use('/company', require('./companyRoutes'));
