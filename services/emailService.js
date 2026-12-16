@@ -74,6 +74,12 @@ const mongoStorageAlert = async ({ to, data }) => {
   return sendOrQueue({ to, template, type: 'mongoStorageAlert' });
 };
 
+const completionReviewRequest = async ({ to, data }) => {
+  const brand = await getBrand();
+  const template = tpl.completionReviewRequest({ brand, ...data });
+  return sendOrQueue({ to, template, type: 'completionReviewRequest' });
+};
+
 const smartgenWelcomeVerify = async ({ to, data }) => {
   const brand = await getBrand();
   const template = tpl.smartgenWelcomeVerify({ brand, ...data });
@@ -107,6 +113,7 @@ module.exports = {
   backupCompleted,
   backupFailed,
   mongoStorageAlert,
+  completionReviewRequest,
   smartgenWelcomeVerify,
   smartgenPasswordReset,
   hdmAdminWelcome,

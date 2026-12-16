@@ -1,8 +1,11 @@
 const HdmReview = require('../../models/hdm/Review');
 const cloudinaryService = require('../../services/cloudinaryService');
+const emailService = require('../../services/emailService');
+const env = require('../../config/env');
 const asyncHandler = require('../../utils/asyncHandler');
 const ApiError = require('../../utils/apiError');
 const { ok } = require('../../utils/apiResponse');
+const { validateEmail } = require('../../utils/helpers');
 
 const validateUrl = (value) => {
   try {
@@ -20,6 +23,43 @@ exports.list = asyncHandler(async (req, res) => {
   }
   const reviews = await HdmReview.find(filter).sort({ createdAt: -1 }).lean();
   return ok(res, reviews);
+});
+
+exports.sendCompletionEmail = asyncHandler(async (req, res) => {
+  const body = req.body || {};
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const projectName = typeof body.projectName === 'string' ? body.projectName.trim() : '';
+  const message = typeof body.message === 'string' ? body.message.trim() : '';
+
+  if (!name || name.length > 120) {
+    throw ApiError.badRequest('Client name is required and must be 120 characters or fewer');
+  }
+  if (!validateEmail(email) || email.length > 254) {
+    throw ApiError.badRequest('A valid client email is required');
+  }
+  if (!projectName || projectName.length > 160) {
+    throw ApiError.badRequest('Project name is required and must be 160 characters or fewer');
+  }
+  if (body.message !== undefined && typeof body.message !== 'string') {
+    throw ApiError.badRequest('Message must be a string');
+  }
+  if (message.length > 2000) {
+    throw ApiError.badRequest('Message must be 2000 characters or fewer');
+  }
+
+  const reviewUrl = new URL('/review', env.hdmUrl).toString();
+  const result = await emailService.completionReviewRequest({
+    to: email,
+    data: {
+      name,
+      projectName: projectName.replace(/[\r\n]+/g, ' '),
+      message,
+      reviewUrl,
+    },
+  });
+
+  return ok(res, { sent: result.ok, queued: !result.ok, email });
 });
 
 exports.update = asyncHandler(async (req, res) => {

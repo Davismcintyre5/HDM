@@ -219,6 +219,32 @@ const mongoStorageAlert = ({ brand, usedPercent, usedFormatted, limitFormatted, 
   };
 };
 
+const completionReviewRequest = ({ brand, name, projectName, message, reviewUrl }) => {
+  const b = { ...defaults, ...brand };
+  const defaultMessage = `We're pleased to let you know that your ${projectName} project is complete. Thank you for choosing ${b.name}.`;
+  const subject = `Your ${projectName} project is complete — share your feedback`;
+  const content = `
+    ${h1('Your project is complete!')}
+    ${p(`Hi ${name},`)}
+    ${p(message || defaultMessage)}
+    <div style="background:#f9fafb;border-radius:8px;padding:14px 18px;margin:20px 0;font-size:14px;color:#374151">
+      <strong style="color:#0f172a">Project:</strong> ${escape(projectName)}
+    </div>
+    ${p('We would appreciate it if you could take a moment to share your experience.')}
+    ${button(reviewUrl, 'Leave a review', b.accentColor)}
+    <p style="font-size:13px;color:${b.mutedColor};margin:0">
+      If the button doesn't work, copy this link into your browser:<br />
+      <a href="${escape(reviewUrl)}" style="color:${b.accentColor};word-break:break-all">${escape(reviewUrl)}</a>
+    </p>
+    <p style="margin:0 0 16px;color:#374151;font-size:15px">Thank you,<br />${escape(b.name)}</p>
+  `;
+  return {
+    subject,
+    html: layout(b, content),
+    text: `Hi ${name},\n\n${message || defaultMessage}\n\nProject: ${projectName}\n\nWe would appreciate it if you could share your experience: ${reviewUrl}\n\nThank you,\n${b.name}`,
+  };
+};
+
 const smartgenWelcomeVerify = ({ brand, name, verifyUrl, expiresInHours = 24 }) => {
   const b = { ...defaults, ...brand };
   const subject = `Welcome to ${b.name} — verify your email`;
@@ -304,6 +330,7 @@ module.exports = {
   backupCompleted,
   backupFailed,
   mongoStorageAlert,
+  completionReviewRequest,
   smartgenWelcomeVerify,
   smartgenPasswordReset,
   hdmAdminWelcome,
