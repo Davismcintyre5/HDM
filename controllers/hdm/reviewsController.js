@@ -90,3 +90,18 @@ exports.uploadImages = asyncHandler(async (req, res) => {
 
   return ok(res, review);
 });
+
+exports.remove = asyncHandler(async (req, res) => {
+  const review = await HdmReview.findById(req.params.id);
+  if (!review) throw ApiError.notFound('Review not found');
+
+  const publicIds = review.images
+    .map((image) => image.publicId)
+    .filter(Boolean);
+  if (publicIds.length) {
+    await cloudinaryService.deleteFiles(publicIds);
+  }
+
+  await review.deleteOne();
+  return ok(res, { message: 'Review deleted' });
+});
