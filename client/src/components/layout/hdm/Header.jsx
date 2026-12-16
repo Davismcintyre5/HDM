@@ -9,6 +9,7 @@ const NAV = [
   { to: '/apps', label: 'Apps' },
   { to: '/projects', label: 'Projects' },
   { to: '/gallery', label: 'Gallery' },
+  { to: '/review', label: 'Leave a Review' },
   { to: '/contact', label: 'Contact' },
 ];
 

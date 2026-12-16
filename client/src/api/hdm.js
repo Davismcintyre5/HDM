@@ -13,6 +13,8 @@ const hdmApi = {
   getFeaturedProjects: () => client.get('/hdm/api/projects/featured'),
   getPhotos: (params) => client.get('/hdm/api/photos', { params }),
   submitContact: (data) => client.post('/hdm/api/contact', data),
+  getApprovedReviews: () => client.get('/hdm/api/reviews'),
+  submitReview: (data) => client.post('/hdm/api/reviews', data),
   createPublicPayment: (data) =>
     client.post('/hdm/api/public/payments', data),
   getPublicPaymentStatus: (id) =>

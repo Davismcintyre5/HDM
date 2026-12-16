@@ -9,17 +9,19 @@ export function HdmProvider({ children }) {
   const [apps, setApps] = useState([]);
   const [projects, setProjects] = useState([]);
   const [photos, setPhotos] = useState([]);
+  const [reviews, setReviews] = useState([]);
   const [ai, setAi] = useState({ enabled: false });
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [c, s, a, p, ph, aiCfg] = await Promise.all([
+    const [c, s, a, p, ph, r, aiCfg] = await Promise.all([
       hdmApi.getCompany().catch(() => null),
       hdmApi.getServices().catch(() => []),
       hdmApi.getApps().catch(() => []),
       hdmApi.getProjects().catch(() => []),
       hdmApi.getPhotos().catch(() => []),
+      hdmApi.getApprovedReviews().catch(() => []),
       hdmApi.getAiConfig().catch(() => ({ enabled: false })),
     ]);
     setCompany(c);
@@ -27,6 +29,7 @@ export function HdmProvider({ children }) {
     setApps(Array.isArray(a) ? a : []);
     setProjects(Array.isArray(p) ? p : []);
     setPhotos(Array.isArray(ph) ? ph : []);
+    setReviews(Array.isArray(r) ? r : []);
     setAi(aiCfg || { enabled: false });
     setLoading(false);
   }, []);
@@ -37,7 +40,7 @@ export function HdmProvider({ children }) {
 
   return (
     <HdmContext.Provider
-      value={{ company, services, apps, projects, photos, ai, loading, refresh: load }}
+      value={{ company, services, apps, projects, photos, reviews, ai, loading, refresh: load }}
     >
       {children}
     </HdmContext.Provider>

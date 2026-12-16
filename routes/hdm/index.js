@@ -23,5 +23,6 @@ router.use('/health', require('./healthRoutes'));
 router.use('/smartgen-users', require('./smartgenUsersRoutes'));
 router.use('/payment-requests', require('./paymentRequestsRoutes'));
 router.use('/communications', require('./communicationsRoutes'));
+router.use('/reviews', require('./reviewsRoutes'));
 
 module.exports = router;

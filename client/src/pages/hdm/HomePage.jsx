@@ -4,6 +4,7 @@ import ServicesSection from '../../components/hdm/ServicesSection';
 import AppsSection from '../../components/hdm/AppsSection';
 import ProjectsSection from '../../components/hdm/ProjectsSection';
 import Gallery from '../../components/hdm/Gallery';
+import ReviewsSection from '../../components/hdm/ReviewsSection';
 
 export default function HomePage() {
   return (
@@ -14,6 +15,7 @@ export default function HomePage() {
         <ServicesSection />
         <AppsSection />
         <ProjectsSection />
+        <ReviewsSection />
         <Gallery />
       </div>
     </>

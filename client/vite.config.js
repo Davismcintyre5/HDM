@@ -6,9 +6,9 @@ const staticRoutes = [
   {
     path: '/',
     tags: {
-      title: 'HDM Technologies — Building Digital Solutions for Africa',
+      title: 'HDM Technologies | Software, Web & AI Development',
       description:
-        'Web apps, mobile apps, AI solutions, and SmartGen document generation. HDM Technologies builds digital products for African businesses.',
+        'HDM Technologies is a software development company building web and mobile apps, custom software, and AI solutions for businesses in Kenya and across Africa.',
     },
   },
   {
@@ -52,6 +52,21 @@ const staticRoutes = [
     tags: {
       title: 'Gallery — HDM Technologies',
       description: 'A visual gallery of products, designs, and work from HDM Technologies.',
+    },
+  },
+  {
+    path: '/reviews',
+    tags: {
+      title: 'Client Reviews — HDM Technologies',
+      description: 'Read client reviews of HDM Technologies and our software, web, mobile app, and AI development projects.',
+    },
+  },
+  {
+    path: '/review',
+    tags: {
+      title: 'Submit a Review — HDM Technologies',
+      description: 'Share your experience working with HDM Technologies.',
+      robots: 'noindex, follow',
     },
   },
   {

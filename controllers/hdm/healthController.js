@@ -36,6 +36,20 @@ exports.getHealth = asyncHandler(async (req, res) => {
   }
 
   const redisReady = redis.isReady();
+  let redisHost = null;
+  let redisUrl = null;
+  if (env.redisUrl) {
+    try {
+      const parsed = new URL(env.redisUrl);
+      redisHost = parsed.port
+        ? `${parsed.hostname}:${parsed.port}`
+        : parsed.hostname;
+      redisUrl = `${parsed.protocol}//***@${parsed.host}${parsed.pathname !== '/' ? parsed.pathname : ''}`;
+    } catch {
+      redisHost = 'configured';
+      redisUrl = 'configured';
+    }
+  }
 
   let cloudStorage = { type: 'cloudinary', status: 'unknown' };
   try {
@@ -95,6 +109,8 @@ exports.getHealth = asyncHandler(async (req, res) => {
         ? (redisReady ? 'up' : 'down')
         : 'disabled',
       enabled: env.redisEnabled,
+      host: redisHost,
+      url: redisUrl,
     },
 
     email: {
@@ -120,7 +136,7 @@ exports.getHealth = asyncHandler(async (req, res) => {
   };
 
   const upCount = Object.values(services).filter(
-    (s) => s.status === 'up'
+    (s) => s.status === 'up' || s.status === 'disabled'
   ).length;
   const totalCount = Object.keys(services).length;
 

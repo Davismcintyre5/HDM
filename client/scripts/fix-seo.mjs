@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'fs';
-import { resolve, join } from 'path';
+import { resolve, join, relative } from 'path';
 
 const SITE_URL = 'https://hdm.co.ke';
 
@@ -11,6 +11,7 @@ const ROUTES = [
   { path: '/apps/farmvexa', priority: '0.80' },
   { path: '/projects', priority: '0.80' },
   { path: '/gallery', priority: '0.70' },
+  { path: '/reviews', priority: '0.70' },
   { path: '/contact', priority: '0.90' },
   { path: '/smartgen', priority: '0.90' },
   { path: '/smartgen/templates', priority: '0.80' },
@@ -53,16 +54,27 @@ html = html.replace(/\n{3,}/g, '\n\n');
 
 // Inject OG/Twitter block
 const ogBlock = `
-    <meta property="og:title" content="HDM Technologies — Building Digital Solutions" />
-    <meta property="og:description" content="Web apps, mobile apps, AI solutions, and SmartGen document generation." />
+    <meta property="og:title" content="HDM Technologies | Software, Web &amp; AI Development" />
+    <meta property="og:description" content="HDM Technologies builds web and mobile apps, custom software, and AI solutions for businesses in Kenya and across Africa." />
     <meta property="og:image" content="https://hdm.co.ke/og-image.png" />
     <meta property="og:url" content="https://hdm.co.ke/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="HDM Technologies" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="HDM Technologies — Building Digital Solutions" />
-    <meta name="twitter:description" content="Web apps, mobile apps, AI solutions, and SmartGen document generation." />
+    <meta name="twitter:title" content="HDM Technologies | Software, Web &amp; AI Development" />
+    <meta name="twitter:description" content="HDM Technologies builds web and mobile apps, custom software, and AI solutions for businesses in Kenya and across Africa." />
     <meta name="twitter:image" content="https://hdm.co.ke/og-image.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "HDM Technologies",
+        "alternateName": ["HDM Tech", "HDM"],
+        "url": "https://hdm.co.ke/",
+        "logo": "https://hdm.co.ke/logo.jpeg",
+        "description": "Software development company building web and mobile apps, custom software, and AI solutions for businesses in Kenya and across Africa."
+      }
+    </script>
 `;
 
 html = html.replace('</head>', ogBlock + '</head>');
@@ -76,6 +88,11 @@ function walk(dir) {
       walk(full);
     } else if (entry === 'index.html' && full !== indexPath) {
       let sub = readFileSync(full, 'utf-8');
+      const routePath = relative(resolve('dist'), full)
+        .replace(/\\/g, '/')
+        .replace(/index\.html$/, '')
+        .replace(/\/$/, '');
+      const canonicalPath = routePath ? `/${routePath}` : '/';
 
       // Ensure viewport meta on every sub-route
       if (!sub.includes('name="viewport"')) {
@@ -88,6 +105,10 @@ function walk(dir) {
       sub = sub.replace(
         /<link rel="icon" href="data:image\/svg\+xml[^>]*>/gi,
         '<link rel="icon" type="image/svg+xml" href="/favicon.svg" />'
+      );
+      sub = sub.replace(
+        /<link rel="canonical" href="[^"]*"[^>]*>/i,
+        `<link rel="canonical" href="${SITE_URL}${canonicalPath}" />`
       );
       writeFileSync(full, sub, 'utf-8');
     }

@@ -16,6 +16,7 @@ exports.folders = asyncHandler(async (req, res) => {
   return ok(res, {
     folders: rootFolders.folders || [],
     files: rootFiles.resources || [],
+    rootFiles: rootFiles.resources || [],
   });
 });
 

@@ -6,13 +6,33 @@ const { ok } = require('../../utils/apiResponse');
 
 exports.stats = asyncHandler(async (req, res) => {
   const client = mongoose.connection.client;
-  const [server, mainStats] = await Promise.all([
-    client.db().admin().serverStatus(),
-    client.db().stats().catch(() => ({})),
+  const [serverResult, databaseStats] = await Promise.all([
+    client.db().admin().serverStatus().catch(() => ({})),
+    Promise.all(env.mongoDatabases.map(async (name) => {
+      try {
+        return { name, stats: await client.db(name).stats() };
+      } catch {
+        return { name, error: 'Stats unavailable' };
+      }
+    })),
   ]);
+  const server = serverResult || {};
+  const availableStats = databaseStats.filter((item) => item.stats);
+  const totals = availableStats.reduce((total, item) => {
+    ['collections', 'objects', 'dataSize', 'storageSize', 'indexSize'].forEach((key) => {
+      total[key] += item.stats[key] || 0;
+    });
+    return total;
+  }, {
+    collections: 0,
+    objects: 0,
+    dataSize: 0,
+    storageSize: 0,
+    indexSize: 0,
+  });
 
   const limitBytes = env.mongoStorageLimitMB * 1024 * 1024;
-  const used = mainStats.storageSize || 0;
+  const used = totals.storageSize + totals.indexSize;
   const usedPercent = Number(((used / limitBytes) * 100).toFixed(2));
 
   return ok(res, {
@@ -24,10 +44,18 @@ exports.stats = asyncHandler(async (req, res) => {
       used,
       usedFormatted: `${(used / 1024 / 1024).toFixed(1)} MB`,
       limitFormatted: `${env.mongoStorageLimitMB} MB`,
+      limitBytes,
       usedPercent,
-      collections: mainStats.collections || 0,
-      objects: mainStats.objects || 0,
+      databaseCount: availableStats.length,
+      dataSize: totals.dataSize,
+      storageSize: totals.storageSize,
+      indexSize: totals.indexSize,
+      collections: totals.collections,
+      objects: totals.objects,
     },
+    unavailableDatabases: databaseStats
+      .filter((item) => item.error)
+      .map((item) => item.name),
     host: server.host,
   });
 });
@@ -74,6 +102,7 @@ exports.collections = asyncHandler(async (req, res) => {
         name: c.name,
         type: c.type,
         documents: stats.count || 0,
+        documentCount: stats.count || 0,
         size: stats.size || 0,
         indexes: stats.nindexes || 0,
       };
@@ -96,6 +125,7 @@ exports.collection = asyncHandler(async (req, res) => {
   return ok(res, {
     stats: {
       count: stats.count || 0,
+      documentCount: stats.count || 0,
       size: stats.size || 0,
       storageSize: stats.storageSize || 0,
       indexes: stats.nindexes || 0,
@@ -107,10 +137,16 @@ exports.collection = asyncHandler(async (req, res) => {
 
 exports.query = asyncHandler(async (req, res) => {
   const { db: dbName, col } = req.params;
-  const filter = req.query.filter ? JSON.parse(req.query.filter) : {};
+  let filter = {};
+  let sort = { _id: -1 };
+  try {
+    if (req.query.filter) filter = JSON.parse(req.query.filter);
+    if (req.query.sort) sort = JSON.parse(req.query.sort);
+  } catch {
+    throw ApiError.badRequest('Filter and sort must be valid JSON');
+  }
   const limit = Number(req.query.limit) || 50;
   const skip = Number(req.query.skip) || 0;
-  const sort = req.query.sort ? JSON.parse(req.query.sort) : { _id: -1 };
 
   const db = mongoose.connection.client.db(dbName);
   const collection = db.collection(col);

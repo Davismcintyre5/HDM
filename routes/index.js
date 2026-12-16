@@ -12,6 +12,7 @@ router.use('/hdm/api/contact', require('./public/hdmContactRoutes'));
 router.use('/hdm/api/photos', require('./public/hdmPhotosRoutes'));
 router.use('/hdm/api/projects', require('./public/hdmProjectsRoutes'));
 router.use('/hdm/api/services', require('./public/hdmServicesRoutes'));
+router.use('/hdm/api/reviews', require('./public/hdmReviewRoutes'));
 
 router.use('/smartgen/api/auth', require('./public/smartgenAuthRoutes'));
 router.use('/smartgen/api/site', require('./public/smartgenSiteRoutes'));
