@@ -16,8 +16,11 @@ const companySchema = new mongoose.Schema({
   description: { type: String, default: '' },
 
   logo: { type: String, default: '' },
+  logoPublicId: { type: String, default: '' },
   logoDark: { type: String, default: '' },
+  logoDarkPublicId: { type: String, default: '' },
   favicon: { type: String, default: '' },
+  faviconPublicId: { type: String, default: '' },
   stampUrl: { type: String, default: '' },
   stampPublicId: { type: String, default: '' },
   sealUrl: { type: String, default: '' },

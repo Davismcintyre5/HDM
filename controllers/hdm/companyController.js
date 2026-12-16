@@ -5,6 +5,14 @@ const asyncHandler = require('../../utils/asyncHandler');
 const ApiError = require('../../utils/apiError');
 const { ok } = require('../../utils/apiResponse');
 
+const ASSET_PUBLIC_ID_FIELDS = {
+  logo: 'logoPublicId',
+  logoDark: 'logoDarkPublicId',
+  favicon: 'faviconPublicId',
+  stampUrl: 'stampPublicId',
+  sealUrl: 'sealPublicId',
+};
+
 exports.get = asyncHandler(async (req, res) => {
   let company = await HdmCompany.findOne();
   if (!company) company = await HdmCompany.create({});
@@ -39,8 +47,8 @@ const handleAssetUpload = async (req, res, field) => {
   let company = await HdmCompany.findOne();
   if (!company) company = new HdmCompany();
 
-  const publicIdField = field.replace('Url', 'PublicId');
-  if (company[field] && company[publicIdField]) {
+  const publicIdField = ASSET_PUBLIC_ID_FIELDS[field];
+  if (company[publicIdField]) {
     await cloudinaryService.deleteFile(company[publicIdField]).catch(() => {});
   }
 
