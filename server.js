@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const express = require('express');
 const mongoose = require('mongoose');
+const helmet = require('helmet');
 const env = require('./config/env');
 const db = require('./config/db');
 const redis = require('./config/redis');
@@ -19,7 +20,31 @@ const errorHandler = require('./middleware/global/errorHandler');
 
 const app = express();
 
+app.disable('x-powered-by');
 app.set('trust proxy', 1);
+
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", 'data:'],
+      connectSrc: ["'self'"],
+      fontSrc: ["'self'", 'data:'],
+      objectSrc: ["'none'"],
+      frameAncestors: ["'none'"],
+      upgradeInsecureRequests: [],
+    },
+  },
+  strictTransportSecurity: {
+    maxAge: 15552000,
+    includeSubDomains: true,
+  },
+  referrerPolicy: { policy: 'no-referrer' },
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  crossOriginEmbedderPolicy: false,
+}));
 
 app.use(botProtection);
 app.use(cors);
@@ -32,28 +57,17 @@ app.use(requestLogger);
    ============================================================ */
 app.get('/api', (req, res) => {
   res.json({
-    name: 'HDM Technologies API',
+    success: true,
+    message: 'API',
     version: '2.0.0',
-    status: 'running',
-    modules: {
-      hdm: '/hdm/api',
-      smartgen: '/smartgen/api',
-    },
+    timestamp: new Date().toISOString(),
   });
 });
 
 app.get('/health', (req, res) => {
   res.json({
-    status: 'OK',
-    environment: env.nodeEnv,
-    database:
-      mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
-    redis: redis.isReady()
-      ? 'connected'
-      : env.redisEnabled
-      ? 'disconnected'
-      : 'disabled',
-    uptime: process.uptime(),
+    success: true,
+    message: 'OK',
     timestamp: new Date().toISOString(),
   });
 });
@@ -100,15 +114,10 @@ if (fs.existsSync(clientDist)) {
 
   app.get('/', (req, res) => {
     res.json({
-      name: 'HDM Technologies API',
+      success: true,
+      message: 'API',
       version: '2.0.0',
-      status: 'running',
-      note: 'Client not built. Run "npm run build".',
-      endpoints: {
-        hdm: '/hdm/api',
-        smartgen: '/smartgen/api',
-        health: '/health',
-      },
+      timestamp: new Date().toISOString(),
     });
   });
 }
