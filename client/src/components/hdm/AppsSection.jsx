@@ -67,6 +67,7 @@ export default function AppsSection() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {filtered.map((app) => {
           const views = formatViews(app.viewCount);
+          const status = app.urls?.live?.trim() ? 'live' : app.status;
           return (
             <div
               key={app._id}
@@ -99,12 +100,14 @@ export default function AppsSection() {
 
               <div className="mt-auto flex items-center justify-between text-xs text-[var(--text-muted)]">
                 <div className="flex items-center gap-3">
-                  <StatusBadge status={app.status} />
-                  {app.rating > 0 && app.ratingCount > 0 && (
+                  <StatusBadge status={status} />
+                  {app.rating > 0 && (
                     <span className="flex items-center gap-1">
                       <HiStar className="w-3 h-3 text-yellow-500" />
                       {Number(app.rating).toFixed(1)}
-                      <span className="text-[10px]">({app.ratingCount})</span>
+                      {app.ratingCount > 0 && (
+                        <span className="text-[10px]">({app.ratingCount})</span>
+                      )}
                     </span>
                   )}
                   {views && (
