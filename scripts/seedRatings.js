@@ -7,6 +7,10 @@ const logger = require('../utils/logger');
 const HdmApp = require('../models/hdm/App');
 
 const ratings = {
+  'Giskill Ventures': {
+    rating: 4.0,
+    ratingCount: 3,
+  },
   ProducePay: {
     rating: 3.9,
     ratingCount: 12,

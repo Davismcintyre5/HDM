@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   AlertCircle,
   CheckCircle2,
+  CreditCard,
   Download,
   FileText,
   Loader2,
@@ -24,6 +25,7 @@ const formatAmount = (amount) =>
 export default function PayPage() {
   const { company } = useHdm();
   const [form, setForm] = useState({ description: '', phone: '', amount: '' });
+  const [paymentMethod, setPaymentMethod] = useState('mpesa');
   const [payment, setPayment] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -283,6 +285,40 @@ export default function PayPage() {
                     <ShieldCheck className="h-5 w-5 sm:h-6 sm:w-6" />
                   </div>
                 </div>
+
+                <fieldset className="mb-4 sm:mb-5">
+                  <legend className="mb-2 text-xs font-semibold text-slate-700 sm:text-sm">Choose payment method</legend>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <label className={`flex cursor-pointer items-center gap-2.5 rounded-xl border p-3 transition sm:p-3.5 ${
+                      paymentMethod === 'mpesa' ? 'border-blue-500 bg-blue-50/70 ring-2 ring-blue-500/10' : 'border-slate-200'
+                    }`}>
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value="mpesa"
+                        checked={paymentMethod === 'mpesa'}
+                        onChange={() => setPaymentMethod('mpesa')}
+                        className="h-4 w-4 accent-blue-600"
+                      />
+                      <Smartphone className="h-4 w-4 shrink-0 text-emerald-600" />
+                      <span className="text-xs font-semibold text-slate-800 sm:text-sm">M-PESA</span>
+                    </label>
+                    <label className="flex cursor-not-allowed items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 opacity-60 sm:p-3.5">
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value="paystack"
+                        disabled
+                        className="h-4 w-4 accent-blue-600"
+                      />
+                      <CreditCard className="h-4 w-4 shrink-0 text-slate-500" />
+                      <span>
+                        <span className="block text-xs font-semibold text-slate-700 sm:text-sm">Paystack</span>
+                        <span className="block text-[10px] text-slate-500 sm:text-[11px]">Temporarily disabled</span>
+                      </span>
+                    </label>
+                  </div>
+                </fieldset>
 
                 <form onSubmit={submitPayment} className="space-y-3.5 sm:space-y-4">
                   <label className="block">

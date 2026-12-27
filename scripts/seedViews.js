@@ -7,6 +7,7 @@ const logger = require('../utils/logger');
 const HdmApp = require('../models/hdm/App');
 
 const views = {
+  'Giskill Ventures': { baseViews: 125, viewCount: 125 },
   ProducePay: { baseViews: 626, viewCount: 626 },
   PharmaSys: { baseViews: 177, viewCount: 177 },
   DigitalSafaris: { baseViews: 822, viewCount: 822 },
